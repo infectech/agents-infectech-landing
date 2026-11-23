@@ -34,7 +34,7 @@
     new IntersectionObserver(([e]) => promo.classList.toggle("is-off", !e.isIntersecting)).observe(promo);
   }
 
-  /* ---------- Contact form: submitted via FormSubmit, which emails the details to the team ---------- */
+  /* ---------- Contact form: submitted to Formspree without leaving the page ---------- */
   const form = document.getElementById("contactForm");
   if (form) {
     const status = document.getElementById("contactStatus");
@@ -47,38 +47,40 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeThanks(); });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (btn.disabled) return;
       if (!form.reportValidity()) return;
       const f = new FormData(form);
       const v = (k) => (f.get(k) || "").toString().trim();
-      const kinds = f.getAll("kind").join(", ") || "Not specified";
-      const payload = {
-        _subject: `New agent: ${v("company") || `${v("first")} ${v("last")}`}`,
-        _replyto: v("email"),
-        _template: "table",
-        _captcha: "false",
-        Name: `${v("first")} ${v("last")}`,
-        Email: v("email"),
-        Company: v("company") || "-",
-        Agent: kinds,
-        Message: v("message"),
-      };
+      f.set("name", v("name"));
+      f.set("email", v("email"));
+      f.set("kind", f.getAll("kind").join(", ") || "Not specified");
+      f.set("_subject", `New agent: ${v("company") || f.get("name")}`);
       btn.disabled = true;
+      form.setAttribute("aria-busy", "true");
       status.textContent = "Sending...";
       try {
-        const res = await fetch("https://formsubmit.co/ajax/infectech.official@gmail.com", {
+        const res = await fetch(form.action, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(payload),
+          headers: { Accept: "application/json" },
+          body: f,
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.success === "false" || data.success === false) throw new Error();
+        if (!res.ok) {
+          const messages = Array.isArray(data.errors)
+            ? data.errors.map((error) => error.message).filter(Boolean).join(" ")
+            : "";
+          throw new Error(messages || "Sorry, something went wrong. Please try again or email hello@infec.tech.");
+        }
         form.reset();
-        status.textContent = "";
+        status.textContent = "Message sent. Thank you!";
         openThanks();
       } catch (err) {
-        status.textContent = "Sorry, something went wrong. Please try again or email hello@infec.tech.";
+        status.textContent = err instanceof TypeError
+          ? "Could not send your message. Please check your connection and try again, or email hello@infec.tech."
+          : err.message || "Sorry, something went wrong. Please try again or email hello@infec.tech.";
       } finally {
         btn.disabled = false;
+        form.removeAttribute("aria-busy");
       }
     });
   }

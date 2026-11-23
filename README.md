@@ -24,7 +24,11 @@ art/                     prompts + generation pipeline (art.md)
 
 ## Contact form
 
-There is no backend: on submit the form opens the visitor's email app with every field filled in, addressed to `infectech.official@gmail.com`. To use a form service instead (Formspree, Basin, your own API), replace the `submit` handler in `assets/js/main.js` with a `fetch` POST to it.
+The contact form posts to `https://formspree.io/f/mbdnzepe`. This static site uses vanilla JavaScript AJAX (`fetch` in `assets/js/main.js`), with no backend, build step, or additional SDK needed. Formspree handles delivery to the recipient configured in its dashboard.
+
+Submissions include name, company, email, phone, selected agent kinds, and message, plus an email subject. The lowercase `email` field lets Formspree use the visitor's address for replies. While sending, the submit button is disabled; successful submissions clear the form and open the thank-you dialog. Service and connection errors appear inline and keep the visitor's entries for retry.
+
+The form's `action` and `method="POST"` in `index.html` also allow standard HTML submission when JavaScript is unavailable. To change the endpoint, update the form's `action`; the JavaScript reads that same URL. Deploy the site to your static host as usual, then submit a test inquiry and confirm it arrives in the Formspree dashboard and configured inbox.
 
 The studio is set to Dhaka (clock time zone in `assets/js/solids.js`, Studio line in `index.html`).
 

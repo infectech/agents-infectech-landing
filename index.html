@@ -459,16 +459,16 @@
           <span class="chip chip--br contact__shape" id="solidsInfo">5 agent families · 5 regular solids</span>
         </div>
 
-        <form class="contact__form" id="contactForm" novalidate>
+        <form class="contact__form" id="contactForm" action="https://formspree.io/f/mbdnzepe" method="POST">
           <h3>Tell us about your agent</h3>
           <p class="contact__sub">Share a few details and a real person gets back to you soon.</p>
           <div class="field-row">
-            <label class="field"><span>First name</span><input name="first" autocomplete="given-name" placeholder="Jordan" required></label>
-            <label class="field"><span>Last name</span><input name="last" autocomplete="family-name" placeholder="Reyes" required></label>
+            <label class="field"><span>Name</span><input name="name" autocomplete="name" placeholder="Jordan Reyes" required></label>
+            <label class="field"><span>Company</span><input name="company" autocomplete="organization" placeholder="Studio name"></label>
           </div>
           <div class="field-row">
-            <label class="field"><span>Work email</span><input name="email" type="email" autocomplete="email" placeholder="jordan@studio.co" required></label>
-            <label class="field"><span>Company</span><input name="company" autocomplete="organization" placeholder="Studio name"></label>
+            <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="jordan@studio.co" required></label>
+            <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" placeholder="+880 1533-113908"></label>
           </div>
           <fieldset class="field">
             <legend>What kind of agent?</legend>
